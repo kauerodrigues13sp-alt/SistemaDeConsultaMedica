@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VitaCare - Gestão de Consultas</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+  <div class="reader-bar">
+    <div class="reader-container">
+      <div class="reader-left-group">
+        <span class="reader-title"><i class="fa-solid fa-headset"></i> Acessibilidade de Voz</span>
+        <div id="audio-wave" class="audio-visualizer">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="reader-controls">
+        <select id="voice-gender" class="voice-select" title="Selecione o gênero da voz">
+          <option value="female">Voz Feminina</option>
+          <option value="male">Voz Masculina</option>
+        </select>
+
+        <button id="tts-play-btn" class="tts-btn play">
+          <i class="fa-solid fa-volume-high"></i> <span class="btn-text">Ativar Voz</span>
+        </button>
+
+        <button id="tts-stop-btn" class="tts-btn stop" disabled>
+          <i class="fa-solid fa-circle-stop"></i> Parar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <header class="main-header">
+      <h1><i class="fa-solid fa-heart-pulse"></i> VitaCare <span>Clínica Médica</span></h1>
+      <p class="header-subtitle">Sistema Inteligente de Agendamento, Relatórios e Acessibilidade</p>
+    </header>
+
+    <section class="card report-section">
+      <div class="report-header">
+        <h2>Relatório Geral</h2>
+        <div class="export-actions">
+          <button type="button" id="btn-imprimir" class="btn btn-print">
+            <i class="fa-solid fa-print"></i> Imprimir Relatório Geral
+          </button>
+          <button type="button" id="btn-exportar-csv" class="btn btn-export">
+            <i class="fa-solid fa-file-excel"></i> Exportar para Excel (CSV)
+          </button>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span>Total Agendado</span>
+          <h3 id="metric-total">0</h3>
+        </div>
+        <div class="metric-card success">
+          <span>Valor Total em Consultas</span>
+          <h3 id="metric-valor">R$ 0,00</h3>
+        </div>
+        <div class="metric-card warning">
+          <span>Especialidade Mais Buscada</span>
+          <h3 id="metric-top-especialidade">-</h3>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-content-grid">
+      
+      <section class="card">
+        <h2 id="form-title">Agendar Nova Consulta</h2>
+        
+        <form id="form-consulta">
+          <input type="hidden" id="consulta-index" value="">
+
+          <div class="form-stack">
+            <div class="form-group">
+              <label for="codigo">Código do Protocolo</label>
+              <div class="input-group">
+                <input type="text" id="codigo" disabled placeholder="Gerado automaticamente...">
+                <button type="button" id="btn-gerar-codigo" class="btn btn-secondary" title="Gerar Protocolo Único">
+                  <i class="fa-solid fa-barcode"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="paciente">Nome do Paciente *</label>
+              <input type="text" id="paciente" required placeholder="Ex: Maria Oliveira">
+            </div>
+
+            <div class="form-group">
+              <label for="medico">Médico Responsável *</label>
+              <input type="text" id="medico" required placeholder="Ex: Dr. Carlos Eduardo">
+            </div>
+
+            <div class="form-group">
+              <label for="especialidade">Especialidade Médica *</label>
+              <select id="especialidade" required>
+                <option value="">Selecione uma especialidade...</option>
+                <option value="Cardiologia">Cardiologia</option>
+                <option value="Dermatologia">Dermatologia</option>
+                <option value="Pediatria">Pediatria</option>
+                <option value="Ortopedia">Ortopedia</option>
+                <option value="Clínica Geral">Clínica Geral</option>
+                <option value="Neurologia">Neurologia</option>
+                <option value="Ginecologia">Ginecologia</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="data-hora">Data e Horário *</label>
+                <input type="datetime-local" id="data-hora" required>
+              </div>
+
+              <div class="form-group">
+                <label for="valor">Valor da Consulta (R$) *</label>
+                <input type="number" id="valor" step="0.01" min="0" required placeholder="150.00">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="status">Status da Consulta *</label>
+              <select id="status" required>
+                <option value="Agendada">Agendada</option>
+                <option value="Concluída">Concluída</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="btn-cancelar" class="btn btn-secondary" style="display: none;">Cancelar</button>
+            <button type="submit" id="btn-salvar" class="btn btn-primary full-width-btn">
+              <i class="fa-solid fa-calendar-plus"></i> Agendar Consulta
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="table-header">
+          <h2>Consultas Registradas</h2>
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="input-busca" placeholder="Buscar por paciente, médico...">
+            <button type="button" id="btn-limpar-busca" class="btn btn-secondary">Mostrar Todos</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Protocolo</th>
+                <th>Paciente</th>
+                <th>Médico</th>
+                <th>Especialidade</th>
+                <th>Data/Hora</th>
+                <th>Valor</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-corpo"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-detalhes">
+    <div class="modal-content">
+      <h2><i class="fa-solid fa-notes-medical"></i> Ficha da Consulta</h2>
+      <div id="modal-corpo"></div>
+      <button class="btn btn-secondary" id="btn-fechar-modal">Fechar</button>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <div class="footer-container">
+      <p>Desenvolvido com <i class="fa-solid fa-heart"></i> por <strong>VitaCare Saúde & Tecnologia</strong></p>
+      <p class="footer-subtext">Sistema Inteligente de Gestão Clínica &copy; Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    new window.VLibras.Widget('https://vlibras.gov.br/app');
+  </script>
+
+  <script src="./js/script.js"></script>
+</body>
+</html>
